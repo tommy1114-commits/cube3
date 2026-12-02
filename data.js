@@ -38,9 +38,9 @@
     {
       id: 'shortcut',
       shortTitle: '一步捷徑',
-      title: '一步完成捷徑（Ja / Jb）',
-      subtitle: '黃色頂面全黃後，一面完整＋三面 2+1 連色直接收尾',
-      countLabel: '2 種捷徑',
+      title: '一步完成捷徑（J / N 型）',
+      subtitle: '黃色頂面全黃後，遇到 Jb / Ja（一面完整）或 Na / Nb（四面皆 2 連色）直接收尾',
+      countLabel: '4 種捷徑',
       viewMode: 'pll',
       showSideViews: true,
       nextStageId: null,
@@ -420,6 +420,55 @@
       ],
       tip: '只要記好這一組，階段三角塊歸位和 Ja 一步捷徑可以一魚兩吃！',
       setupInverseOf: '1 2 2 4 2 1 2 2 7 5 4 2 8',
+      verifyEnd: (c) => c.isFullySolved()
+    }),
+
+    buildScenario({
+      id: 'sc-na',
+      stageId: 'shortcut',
+      name: '3. Na 型（四面皆「右 2 連色」）',
+      shortCue: '無完整面，四面全部都是右邊 2 格連色',
+      holdTitle: '四面完全對稱，任意一面朝向自己都可以直接開轉！',
+      holdBullets: [
+        '確認沒有完整面、也沒有同色雙眼，但四個側面的「右邊兩格」全都是連色（如 紅-橘-橘、藍-綠-綠）。',
+        '因為四面旋轉對稱，任選一面朝向自己開轉都能解開；做完若上層與下兩層還沒對齊，再補轉上層（2）對齊即可。'
+      ],
+      segments: [
+        { type: 'moves', label: '第 1 次（7 步重複）', moves: '7 5 4 2 2 8 2 1', std: "L U' R U2 L' U R'" },
+        { type: 'moves', label: '第 2 次（直接收尾）', moves: '7 5 4 2 2 8 2 1', std: "L U' R U2 L' U R'" }
+      ],
+      mnemonic: '（左下 上右 右上 上左兩下 左上 上左 右下）連續做 2 次',
+      doneTitle: '🎉 恭喜！Na 型一步直接六面完成！',
+      doneChecks: [
+        '所有六個面都已完全歸位！（若開轉角度不同，最後補轉一下上層 2 對齊即可）',
+        '小發現：這 7 步其實跟 Jb 型前半段一模一樣，非常好記！'
+      ],
+      tip: '分辨 Na 與 Nb 超簡單：看四面的 2 格連色，全部靠「右邊」就是 Na（7 開頭），全部靠「左邊」就是 Nb（1 開頭）！',
+      setupInverseOf: '7 5 4 2 2 8 2 1 7 5 4 2 2 8 2 1',
+      verifyEnd: (c) => c.isFullySolved()
+    }),
+
+    buildScenario({
+      id: 'sc-nb',
+      stageId: 'shortcut',
+      name: '4. Nb 型（四面皆「左 2 連色」）',
+      shortCue: '無完整面，四面全部都是左邊 2 格連色',
+      holdTitle: '四面完全對稱，任意一面朝向自己都可以直接開轉！',
+      holdBullets: [
+        '確認沒有完整面、也沒有同色雙眼，且四個側面的「左邊兩格」全都是連色（Na 的左右鏡像）。',
+        '任選一面朝向自己直接開轉；做完若上層與下兩層未對齊，再補轉上層（2）對齊即可。'
+      ],
+      segments: [
+        { type: 'moves', label: '第 1 次（7 步重複）', moves: '1 2 8 2 2 4 5 7', std: "R' U L' U2 R U' L" },
+        { type: 'moves', label: '第 2 次（直接收尾）', moves: '1 2 8 2 2 4 5 7', std: "R' U L' U2 R U' L" }
+      ],
+      mnemonic: '（右下 上左 左上 上左兩下 右上 上右 左下）連續做 2 次',
+      doneTitle: '🎉 恭喜！Nb 型一步直接六面完成！',
+      doneChecks: [
+        '所有六個面都已完全歸位！（若開轉角度不同，最後補轉一下上層 2 對齊即可）'
+      ],
+      tip: 'Nb（1-2-8-22-4-5-7）與 Na（7-5-4-22-8-2-1）完全是左右鏡像！',
+      setupInverseOf: '1 2 8 2 2 4 5 7 1 2 8 2 2 4 5 7',
       verifyEnd: (c) => c.isFullySolved()
     }),
 

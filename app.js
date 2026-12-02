@@ -374,7 +374,7 @@
 
       <div class="section-heading">
         <span>直接選擇目前階段</span>
-        <span>共 21 種已驗證情境</span>
+        <span>共 23 種已驗證情境</span>
       </div>
       <div class="stage-list">${stageCards}</div>
 
@@ -438,7 +438,7 @@
 
     const shortcutBtn = stage.shortcutPrompt
       ? `<button class="shortcut-callout" type="button" data-open-stage="shortcut">
-          <span>⚡ 黃色頂面已經全黃？先打開「一步完成捷徑（Ja / Jb）」比對！</span>
+          <span>⚡ 黃色頂面已經全黃？先打開「一步完成捷徑（J / N 型）」比對！</span>
           <span>→</span>
         </button>`
       : '';
@@ -573,7 +573,7 @@
         : `<button class="btn btn-primary is-good" type="button" id="btn-go-home-done">🎉 完成！回到首頁</button>`;
 
       const extraShortcutBtn = stage.id === 'stage2'
-        ? `<button class="btn btn-outline" type="button" id="btn-go-shortcut">⚡ 先看「一步完成捷徑（Ja / Jb）」</button>`
+        ? `<button class="btn btn-outline" type="button" id="btn-go-shortcut">⚡ 先看「一步完成捷徑（J / N 型）」</button>`
         : '';
 
       const extraStage3Btn = sc.isSupplement
