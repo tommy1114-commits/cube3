@@ -345,13 +345,12 @@
 
     const stageCards = STAGES.map((st) => {
       const isSc = st.id === 'shortcut';
-      const badgeCls = st.badgeType === 'good' ? 'zero' : 'low';
       return `<button class="stage-card ${isSc ? 'is-shortcut' : ''}" type="button" data-open-stage="${st.id}">
         ${renderStageMiniIcon(st.id)}
         <div class="stage-card-body">
           <div class="stage-card-top">
             <span class="stage-tag">${st.shortTitle}</span>
-            <span class="five-badge ${badgeCls}">${st.badge}</span>
+            <span class="step-count-pill">${st.countLabel}</span>
           </div>
           <div class="stage-card-title">${st.title}</div>
           <p class="stage-card-sub">${st.subtitle}</p>
@@ -432,7 +431,6 @@
         ${sideHTML}
         <div class="scenario-card-cue">${sc.shortCue}</div>
         <div class="scenario-card-meta">
-          ${fiveBadgeHTML(sc.fiveCount)}
           <span class="step-count-pill">${sc.moveCount} 步</span>
         </div>
       </button>`;
@@ -448,7 +446,7 @@
     const suppHTML = suppScenarios.length > 0
       ? `<details class="supplement-details" id="supp-accordion" ${state.supplementOpen ? 'open' : ''}>
           <summary class="supplement-summary">
-            <span>補充教學：想先把「同色雙眼」中間補滿（3 種位置 · 0 次 5）</span>
+            <span>補充教學：想先把「同色雙眼」中間補滿（3 種位置）</span>
             <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
           <div class="supplement-content">
@@ -465,7 +463,7 @@
       <section class="stage-banner">
         <div class="stage-banner-head">
           <h1>${stage.shortTitle}：${stage.title}</h1>
-          <span class="five-badge ${stage.badgeType === 'good' ? 'zero' : 'low'}">${stage.badge}</span>
+          <span class="step-count-pill">${stage.countLabel}</span>
         </div>
         <p>${stage.subtitle}。點選與手上實體方塊最相符的圖案：</p>
         ${shortcutBtn}
@@ -565,7 +563,7 @@
             ${sc.holdBullets.map((b) => `<li>${b}</li>`).join('')}
           </ul>
           <div class="tip-box">
-            <strong>本次完整解法：</strong>共 <strong>${sc.moveCount}</strong> 個 90° 動作，實際使用 <strong>${sc.fiveCount} 次 5</strong>。確認手上圖案跟上方一致後，按下方「下一步」開始跟著轉！
+            <strong>本次完整解法：</strong>共 <strong>${sc.moveCount}</strong> 個 90° 動作。確認手上圖案跟上方一致後，按下方「下一步」開始跟著轉！
           </div>
         </section>
       `;
@@ -644,7 +642,7 @@
             <div class="player-stage-crumb">${stage.shortTitle} · ${stage.title}</div>
             <h1 class="player-case-title">${sc.name}</h1>
           </div>
-          ${fiveBadgeHTML(sc.fiveCount)}
+          <span class="step-count-pill">共 ${sc.moveCount} 步</span>
         </div>
         <div class="phase-stepper" aria-label="教學進度">
           <div class="phase-pill ${p1Cls}">1. 怎麼拿</div>
@@ -676,7 +674,7 @@
       <section class="formula-card">
         <div class="formula-card-head">
           <span class="formula-card-title">完整數字步驟（點任意數字可跳轉）</span>
-          ${fiveBadgeHTML(sc.fiveCount)}
+          <span class="step-count-pill">${sc.moveCount} 步</span>
         </div>
         <div class="formula-chips">${renderFormulaChipsHTML(sc, idx)}</div>
         <p class="mnemonic-text"><strong>口訣：</strong>${sc.mnemonic}</p>

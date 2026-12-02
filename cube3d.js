@@ -145,7 +145,7 @@
           if (face.key === 'top') {
             const isEdgeOrCenter = (r === 1 || c === 1);
             hex = (isEdgeOrCenter && col === 'Y') ? HEX.Y : '#E2E8F0';
-          } else if (r === 0) {
+          } else if ((face.key === 'front' || face.key === 'right' || face.key === 'back' || face.key === 'left') && r === 0) {
             hex = (c === 1 && col === 'Y') ? HEX.Y : '#CBD5E1';
           }
         }
