@@ -121,7 +121,6 @@
     const viewMode = (opts && opts.viewMode) || 'full'; // 'full' | 'cross' | 'oll' | 'pll'
     const activeMove = (opts && opts.activeMove) || null; // '1'..'8' or null
     const showFrontTag = !!(opts && opts.showFrontTag);
-    const isFive = activeMove === '5';
 
     const facesHTML = FACES.map((face) => {
       const stickers = cube.f[face.idx];
@@ -151,7 +150,7 @@
         }
 
         const inLayer = activeMove ? isStickerInLayer(face.key, i, activeMove) : false;
-        const hlCls = inLayer ? (isFive ? ' is-hl-five' : ' is-hl') : '';
+        const hlCls = inLayer ? ' is-hl' : '';
 
         // Check if this cell should render a crisp directional arrow
         let arrowHTML = '';
@@ -161,7 +160,7 @@
             (arrowSpec.col !== undefined && c === arrowSpec.col && r === 1) ||
             (arrowSpec.row !== undefined && r === arrowSpec.row && c === 1);
           if (hit) {
-            arrowHTML = `<span class="c3d-arrow ${isFive ? 'is-five' : ''}">${arrowSpec.arrow}</span>`;
+            arrowHTML = `<span class="c3d-arrow">${arrowSpec.arrow}</span>`;
           }
         }
 

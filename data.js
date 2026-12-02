@@ -1,5 +1,5 @@
 /**
- * Verified Layer 3 Scenario Data (based on 第三層.docx 極致少 5 版)
+ * Verified Layer 3 Scenario Data (24 cases)
  * Every scenario is verified by cube-engine.js from a physically reachable 54-sticker state.
  */
 (function (root, factory) {
@@ -38,9 +38,9 @@
     {
       id: 'shortcut',
       shortTitle: '一步捷徑',
-      title: '一步完成捷徑（J / N 型）',
-      subtitle: '黃色頂面全黃後，遇到 Jb / Ja（一面完整）或 Na / Nb（四面皆 2 連色）直接收尾',
-      countLabel: '4 種捷徑',
+      title: '一步完成捷徑（J / N / Y 型）',
+      subtitle: '黃色頂面全黃後，遇到 Jb / Ja、Na / Nb 或 Y 型（雙相鄰 2 連色）直接一步收尾',
+      countLabel: '5 種捷徑',
       viewMode: 'pll',
       showSideViews: true,
       nextStageId: null,
@@ -143,7 +143,7 @@
         '檢查頂面「上中、下中、左中、右中＋中心」5 格全部是黃色。',
         '第一、二層與白底保持完好無缺，可以直接進入階段二。'
       ],
-      tip: '公式裡唯一的 5 可用右手食指從右前上角往右「回勾」，不用動左手食指。',
+      tip: '雙手穩握方塊、維持白底朝下，最後一步 3（前逆）復位後就會出現完整十字。',
       setupInverseOf: '6 4 2 1 5 3',
       verifyEnd: (c) => c.isF2LSolved() && c.isYellowCrossSolved()
     }),
@@ -167,7 +167,7 @@
         '頂面 4 個黃色邊塊都已翻正，形成黃色十字。',
         '若想少背公式，也可把「一字形公式 6-4-2-1-5-3」連續做 2 次。'
       ],
-      tip: '遇到第 4 步的 5 時，可用右手食指回勾順手帶過。',
+      tip: '開始前先確認兩個黃色邊塊位在左上角（9 點鐘），這組 6 步就能一次完成十字！',
       setupInverseOf: '6 2 4 5 1 3',
       verifyEnd: (c) => c.isF2LSolved() && c.isYellowCrossSolved()
     }),
@@ -205,7 +205,7 @@
       verifyEnd: (c) => c.isF2LSolved() && c.isYellowCrossSolved()
     }),
 
-    // ==================== STAGE 2: 黃色頂面全黃 (全部 0 個 5) ====================
+    // ==================== STAGE 2: 黃色頂面全黃 ====================
     buildScenario({
       id: 's2-headlights',
       stageId: 'stage2',
@@ -248,7 +248,7 @@
       doneTitle: '一次直接完成黃色頂面全黃！',
       doneChecks: [
         '頂面 9 格全部變黃，全程只用右手與食指推 2，非常順手！',
-        '接下來可以看看有沒有符合「一步完成捷徑（Ja / Jb）」，沒有就進入階段三。'
+        '接下來可以先看有沒有符合「一步完成捷徑（J / N / Y 型）」，沒有就進入階段三。'
       ],
       tip: '右手小魚是最核心的基礎公式，階段二好幾種情境都能直接沿用它！',
       setupInverseOf: '4 2 1 2 4 2 2 1',
@@ -374,12 +374,19 @@
       verifyEnd: (c) => c.isF2LSolved() && c.isTopFaceSolved()
     }),
 
-    // ==================== 一步完成捷徑 (Ja / Jb) ====================
+    // ==================== 一步完成捷徑 (J / N / Y 型) ====================
     buildScenario({
       id: 'sc-jb',
       stageId: 'shortcut',
       name: '1. Jb 型（完整面朝正面）',
       shortCue: '完整面朝正面，右面靠後兩格連色',
+      swapInfo: {
+        corners: [{ from: 'BL', to: 'BR', bi: true }],
+        edges: [{ from: 'B', to: 'R', bi: true }],
+        cornerText: '後左角 ↔ 後右角（後排兩角互換）',
+        edgeText: '後邊塊 ↔ 右邊塊（相鄰兩邊互換）',
+        summary: '後排兩角互換 ＋ 後／右相鄰兩邊互換'
+      },
       holdTitle: '把完整的一面（例如綠-綠-綠）朝「正面」對著自己',
       holdBullets: [
         '確認一面已完全拼好，另外三面都是「2 格連色＋1 格異色」。',
@@ -405,6 +412,13 @@
       stageId: 'shortcut',
       name: '2. Ja 型（完整面朝左邊）',
       shortCue: '完整面朝左邊，正面靠左兩格連色',
+      swapInfo: {
+        corners: [{ from: 'FR', to: 'BR', bi: true }],
+        edges: [{ from: 'B', to: 'R', bi: true }],
+        cornerText: '前右角 ↔ 後右角（右排兩角互換）',
+        edgeText: '後邊塊 ↔ 右邊塊（相鄰兩邊互換）',
+        summary: '右排兩角互換 ＋ 後／右相鄰兩邊互換'
+      },
       holdTitle: '把完整的一面（例如橘-橘-橘）朝「左邊」',
       holdBullets: [
         '確認一面已完全拼好，另外三面都是「2 格連色＋1 格異色」。',
@@ -428,23 +442,31 @@
       stageId: 'shortcut',
       name: '3. Na 型（四面皆「右 2 連色」）',
       shortCue: '無完整面，四面全部都是右邊 2 格連色',
+      swapInfo: {
+        corners: [{ from: 'FR', to: 'BL', bi: true }],
+        edges: [{ from: 'F', to: 'B', bi: true }],
+        cornerText: '前右角 ↔ 後左角（對角互換）',
+        edgeText: '前邊塊 ↔ 後邊塊（對邊互換）',
+        summary: '對角兩角互換 ＋ 前／後對邊互換'
+      },
       holdTitle: '四面完全對稱，任意一面朝向自己都可以直接開轉！',
       holdBullets: [
-        '確認沒有完整面、也沒有同色雙眼，但四個側面的「右邊兩格」全都是連色（如 紅-橘-橘、藍-綠-綠）。',
-        '因為四面旋轉對稱，任選一面朝向自己開轉都能解開；做完若上層與下兩層還沒對齊，再補轉上層（2）對齊即可。'
+        '確認沒有完整面、也沒有同色雙眼，但四個側面的「右邊兩格」全都是連色（如 綠-藍-藍、紅-橘-橘）。',
+        '先將左右兩面的 2 格連色對齊下兩層（或任意一面直接開轉，最後視需要補轉上層 2 對齊即可）。'
       ],
       segments: [
-        { type: 'moves', label: '第 1 次（7 步重複）', moves: '7 5 4 2 2 8 2 1', std: "L U' R U2 L' U R'" },
-        { type: 'moves', label: '第 2 次（直接收尾）', moves: '7 5 4 2 2 8 2 1', std: "L U' R U2 L' U R'" }
+        { type: 'moves', label: '第 1 次（8 步重複）', moves: '7 5 4 2 2 8 2 1', std: "L U' R U2 L' U R'" },
+        { type: 'moves', label: '第 2 次（重複同段）', moves: '7 5 4 2 2 8 2 1', std: "L U' R U2 L' U R'" },
+        { type: 'moves', label: '最後對齊上層', moves: '2', std: 'U' }
       ],
-      mnemonic: '（左下 上右 右上 上左兩下 左上 上左 右下）連續做 2 次',
+      mnemonic: '（左下 上右 右上 上左兩下 左上 上左 右下）連續做 2 次 → 最後轉 2 對齊',
       doneTitle: '🎉 恭喜！Na 型一步直接六面完成！',
       doneChecks: [
-        '所有六個面都已完全歸位！（若開轉角度不同，最後補轉一下上層 2 對齊即可）',
-        '小發現：這 7 步其實跟 Jb 型前半段一模一樣，非常好記！'
+        '所有六個面都已完全歸位！（若開轉方向不同，最後微調上層對齊顏色即可）',
+        '小發現：重複的這段其實跟 Jb 型前半段一模一樣，非常好記！'
       ],
       tip: '分辨 Na 與 Nb 超簡單：看四面的 2 格連色，全部靠「右邊」就是 Na（7 開頭），全部靠「左邊」就是 Nb（1 開頭）！',
-      setupInverseOf: '7 5 4 2 2 8 2 1 7 5 4 2 2 8 2 1',
+      setupInverseOf: '7 5 4 2 2 8 2 1 7 5 4 2 2 8 2 1 2',
       verifyEnd: (c) => c.isFullySolved()
     }),
 
@@ -453,22 +475,62 @@
       stageId: 'shortcut',
       name: '4. Nb 型（四面皆「左 2 連色」）',
       shortCue: '無完整面，四面全部都是左邊 2 格連色',
+      swapInfo: {
+        corners: [{ from: 'FR', to: 'BL', bi: true }],
+        edges: [{ from: 'L', to: 'R', bi: true }],
+        cornerText: '前右角 ↔ 後左角（對角互換）',
+        edgeText: '左邊塊 ↔ 右邊塊（對邊互換）',
+        summary: '對角兩角互換 ＋ 左／右對邊互換'
+      },
       holdTitle: '四面完全對稱，任意一面朝向自己都可以直接開轉！',
       holdBullets: [
         '確認沒有完整面、也沒有同色雙眼，且四個側面的「左邊兩格」全都是連色（Na 的左右鏡像）。',
-        '任選一面朝向自己直接開轉；做完若上層與下兩層未對齊，再補轉上層（2）對齊即可。'
+        '先將前後兩面的 2 格連色對齊下兩層（或任意一面直接開轉，最後補轉上層對齊即可）。'
       ],
       segments: [
-        { type: 'moves', label: '第 1 次（7 步重複）', moves: '1 2 8 2 2 4 5 7', std: "R' U L' U2 R U' L" },
-        { type: 'moves', label: '第 2 次（直接收尾）', moves: '1 2 8 2 2 4 5 7', std: "R' U L' U2 R U' L" }
+        { type: 'moves', label: '第 1 次（8 步重複）', moves: '1 2 8 2 2 4 5 7', std: "R' U L' U2 R U' L" },
+        { type: 'moves', label: '第 2 次（重複同段）', moves: '1 2 8 2 2 4 5 7', std: "R' U L' U2 R U' L" },
+        { type: 'moves', label: '最後對齊上層', moves: '2', std: 'U' }
       ],
-      mnemonic: '（右下 上左 左上 上左兩下 右上 上右 左下）連續做 2 次',
+      mnemonic: '（右下 上左 左上 上左兩下 右上 上右 左下）連續做 2 次 → 最後轉 2 對齊',
       doneTitle: '🎉 恭喜！Nb 型一步直接六面完成！',
       doneChecks: [
-        '所有六個面都已完全歸位！（若開轉角度不同，最後補轉一下上層 2 對齊即可）'
+        '所有六個面都已完全歸位！（若開轉方向不同，最後微調上層對齊顏色即可）'
       ],
       tip: 'Nb（1-2-8-22-4-5-7）與 Na（7-5-4-22-8-2-1）完全是左右鏡像！',
-      setupInverseOf: '1 2 8 2 2 4 5 7 1 2 8 2 2 4 5 7',
+      setupInverseOf: '1 2 8 2 2 4 5 7 1 2 8 2 2 4 5 7 2',
+      verifyEnd: (c) => c.isFullySolved()
+    }),
+
+    buildScenario({
+      id: 'sc-y',
+      stageId: 'shortcut',
+      name: '5. Y 型（兩相鄰 2 連色夾孤角）',
+      shortCue: '無完整面也無雙眼，正面左 2 連色＋右面靠後 2 連色',
+      swapInfo: {
+        corners: [{ from: 'FR', to: 'BL', bi: true }],
+        edges: [{ from: 'L', to: 'B', bi: true }],
+        cornerText: '前右角 ↔ 後左角（對角互換）',
+        edgeText: '左邊塊 ↔ 後邊塊（相鄰互換）',
+        summary: '對角兩角互換 ＋ 左／後相鄰兩邊互換'
+      },
+      holdTitle: '把「正面左 2 連色」與「右面靠後 2 連色」擺在正面與右面（孤立角塊放前右角）',
+      holdBullets: [
+        '特徵辨識：四面都沒有完整面、也沒有同色雙眼，但有<strong>相鄰兩面</strong>各自出現 2 格連色，且兩條連色中間夾著一顆「孤立錯位角塊」。',
+        '拿法：將這兩條相鄰的 2 格連色分別放在<strong>正面（左 2 連色）</strong>與<strong>右面（右 2 連色）</strong>，孤立角塊正好落在<strong>前右角</strong>！'
+      ],
+      segments: [
+        { type: 'moves', label: '第 1 段（前右節奏）', moves: '6 1 3 4 2 4 5 1', std: "F R' F' R U R U' R'" },
+        { type: 'moves', label: '第 2 段（收尾歸位）', moves: '6 4 5 1 2 4 2 1 3', std: "F R U' R' U R U R' F'" }
+      ],
+      mnemonic: '第 1 段：6-1-3-4 · 2-4-5-1 → 第 2 段：6-4-5-1 · 2-4-2-1-3（純右手＋正面，共 17 步）',
+      doneTitle: '🎉 恭喜！Y 型一步直接六面完成！',
+      doneChecks: [
+        '原本需要「階段三做兩次＋階段四」的對角換角局，靠這組 17 步公式直接一次六面收尾！',
+        '全程完全不需要動左手（無 7 / 8），右手＋正面一路順轉到底！'
+      ],
+      tip: '若你原本背過經典版 Y-perm，同一個拿法也可做 6-4-5-1-5-4-2-1-3 → 4-2-1-5-1-6-4-3（同為 17 步），兩組都能一步六面歸位！',
+      setupInverseOf: '6 1 3 4 2 4 5 1 6 4 5 1 2 4 2 1 3',
       verifyEnd: (c) => c.isFullySolved()
     }),
 
@@ -478,6 +540,14 @@
       stageId: 'stage3',
       name: '1. 已有一面「同色雙眼」',
       shortCue: '同色雙眼（或完整面）放左邊',
+      swapInfo: {
+        corners: [{ from: 'FR', to: 'BR', bi: true }],
+        edges: [{ from: 'B', to: 'R', bi: true }],
+        cornerText: '前右角 ↔ 後右角（右排兩角互換，左邊雙眼不動）',
+        edgeText: '後邊塊 ↔ 右邊塊（公式順帶互換）',
+        summary: '固定左邊雙眼，互換右邊兩顆角塊',
+        note: '本階段目標是讓四面都出現同色雙眼；邊塊會在階段四統一收尾。'
+      },
       holdTitle: '把「同色雙眼」（或已補滿的完整面）放在「左邊」',
       holdBullets: [
         '檢查第三層四個側面，找到左右兩顆「角塊同色」的那一面（例如左邊的 橘-紅-橘，中間邊塊不同色沒關係）。',
@@ -502,9 +572,17 @@
       stageId: 'stage3',
       name: '2. 四面都沒有同色雙眼',
       shortCue: '四面角塊皆不同色（做 2 次）',
+      swapInfo: {
+        corners: [{ from: 'FR', to: 'BL', bi: true }],
+        edges: [],
+        cornerText: '前右角 ↔ 後左角（需要對角互換，分兩段完成）',
+        edgeText: '本階段先不管邊塊，專心讓四面角塊歸位',
+        summary: '對角兩角互換（先換一次造雙眼，再換一次全歸位）',
+        note: '若剛好有兩相鄰面都是 2 連色夾一顆孤角，可直接改用「一步捷徑 → 5. Y 型」一次六面收尾！'
+      },
       holdTitle: '任意方向拿著即可開始',
       holdBullets: [
-        '檢查四個側面，沒有任何一面的左右兩顆角塊同色（需要對角互換）。',
+        '檢查四個側面，沒有任何一面的左右兩顆角塊同色（屬於對角兩角錯位）。',
         '不用多背新公式，直接用同樣的 13 步公式先做一次，就會出現一組同色雙眼！'
       ],
       segments: [
@@ -525,18 +603,29 @@
         '四個側面現在全部都有「同色雙眼」！',
         '轉一下上層（2）對齊一、二層顏色，接著進入階段四！'
       ],
-      tip: '實際操作時，若同色雙眼出現在正面或背面，同樣直接轉整顆方塊把它移到「左邊」再做第 2 段。',
+      tip: '小密技：如果一開始四面剛好有「兩組相鄰的 2 連色（中間夾孤角）」，可以直接切去「一步完成捷徑 → 5. Y 型」一步解完！',
       setupMoves: '6 4 5 1 5 4 2 1 3 4 2 1 5 1 6 4 3',
       verifyEnd: (c) => c.isF2LSolved() && c.isTopFaceSolved() && c.areAllCornersHeadlights()
     }),
 
-    // ==================== STAGE 3 補充: 先補滿雙眼中間 (全部 0 個 5) ====================
+    // ==================== STAGE 3 補充: 先補滿雙眼中間 ====================
     buildScenario({
       id: 's3-fill-right',
       stageId: 'stage3',
       isSupplement: true,
       name: '補充 A：目標邊塊在雙眼「右側」',
       shortCue: '雙眼放正面，目標邊塊在右邊',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'R', to: 'F', bi: false, highlight: true },
+          { from: 'F', to: 'L', bi: false },
+          { from: 'L', to: 'R', bi: false }
+        ],
+        cornerText: '四角完全不動',
+        edgeText: '三邊循環：右邊 → 前面（目標補滿！）→ 左邊 → 右邊',
+        summary: '目標邊塊「右 → 前」送進正面雙眼中間'
+      },
       holdTitle: '把同色雙眼（橘-綠-橘）放「正面」，橘色邊塊在「右邊」',
       holdBullets: [
         '先找到唯一的同色雙眼（例如橘-綠-橘），再找橘色邊塊在哪裡。',
@@ -569,6 +658,17 @@
       isSupplement: true,
       name: '補充 B：目標邊塊在雙眼「對面」',
       shortCue: '雙眼放右邊，目標邊塊在左邊',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'L', to: 'R', bi: false, highlight: true },
+          { from: 'R', to: 'F', bi: false },
+          { from: 'F', to: 'L', bi: false }
+        ],
+        cornerText: '四角完全不動',
+        edgeText: '三邊循環：左邊 → 右邊（目標補滿！）→ 前面 → 左邊',
+        summary: '目標邊塊「左 → 右」直接橫跨補滿右邊雙眼'
+      },
       holdTitle: '把同色雙眼（橘-紅-橘）放「右邊」，橘色邊塊在「左邊」',
       holdBullets: [
         '發現橘色邊塊位在橘色雙眼的正對面（隔 180°）。',
@@ -599,6 +699,17 @@
       isSupplement: true,
       name: '補充 C：目標邊塊在雙眼「左側」',
       shortCue: '雙眼放正面，目標邊塊在左邊',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'L', to: 'F', bi: false, highlight: true },
+          { from: 'F', to: 'R', bi: false },
+          { from: 'R', to: 'L', bi: false }
+        ],
+        cornerText: '四角完全不動',
+        edgeText: '做 2 次淨效果：左邊 → 前面（目標補滿！）→ 右邊 → 左邊',
+        summary: '目標邊塊「左 → 右 → 前」兩步送進正面雙眼'
+      },
       holdTitle: '把同色雙眼（橘-藍-橘）放「正面」，橘色邊塊在「左邊」',
       holdBullets: [
         '發現橘色邊塊位在橘色雙眼的左側鄰面。',
@@ -625,12 +736,23 @@
       verifyEnd: (c) => c.isF2LSolved() && c.isTopFaceSolved() && c.f[2][0] === 'O' && c.f[2][1] === 'O' && c.f[2][2] === 'O'
     }),
 
-    // ==================== STAGE 4: 邊塊歸位 (全部 0 個 5) ====================
+    // ==================== STAGE 4: 邊塊歸位 ====================
     buildScenario({
       id: 's4-cw',
       stageId: 'stage4',
       name: '1. 三邊「順時針」循環',
       shortCue: '完整面朝後，左→右→前',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'L', to: 'R', bi: false },
+          { from: 'R', to: 'F', bi: false },
+          { from: 'F', to: 'L', bi: false }
+        ],
+        cornerText: '四個角塊與後面邊塊皆不動',
+        edgeText: '三邊順時針輪換：左邊 → 右邊 → 前邊 → 左邊',
+        summary: '後面完整不動，左 → 右 → 前 三邊順時針輪換'
+      },
       holdTitle: '先轉 2 對齊角塊，把「已完整的那一面」朝向後面（遠離自己）',
       holdBullets: [
         '確認四個側面的角塊都已對齊下方第一、二層顏色。',
@@ -655,6 +777,17 @@
       stageId: 'stage4',
       name: '2. 三邊「逆時針」循環',
       shortCue: '完整面朝後，左→前→右',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'L', to: 'F', bi: false },
+          { from: 'F', to: 'R', bi: false },
+          { from: 'R', to: 'L', bi: false }
+        ],
+        cornerText: '四個角塊與後面邊塊皆不動',
+        edgeText: '三邊逆時針輪換：左邊 → 前邊 → 右邊 → 左邊',
+        summary: '後面完整不動，左 → 前 → 右 三邊逆時針輪換'
+      },
       holdTitle: '把「已完整的那一面」朝向後面（遠離自己）',
       holdBullets: [
         '四面角塊對齊下方顏色，完整面（如藍-藍-藍）朝「後面」。',
@@ -667,7 +800,7 @@
       mnemonic: '順時針萬用公式 (66-2-7-1-66-8-4-2-66) 連續做 2 次',
       doneTitle: '🎉 恭喜！整顆魔術方塊六面完成！',
       doneChecks: [
-        '不用多背逆時針公式，也不必用 5！連續做 2 次同樣乾淨收尾！'
+        '不用多背逆時針公式！只要把順時針萬用公式連續做 2 次就能乾淨收尾！'
       ],
       tip: '做完第 1 次後，三邊就會變成順時針，直接原位接第 2 次就六面復原！',
       setupInverseOf: '6 6 2 7 1 6 6 8 4 2 6 6 6 6 2 7 1 6 6 8 4 2 6 6',
@@ -679,6 +812,16 @@
       stageId: 'stage4',
       name: '3. 對邊互換（H 型，四面皆未完整）',
       shortCue: '前↔後、左↔右互換',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'F', to: 'B', bi: true },
+          { from: 'L', to: 'R', bi: true }
+        ],
+        cornerText: '四個角塊全部已歸位不動',
+        edgeText: '兩組對邊十字互換：前邊 ↔ 後邊 ＋ 左邊 ↔ 右邊',
+        summary: '十字對邊互換（前 ↔ 後、左 ↔ 右）'
+      },
       holdTitle: '四面角塊都已對齊，任意方向拿著即可開始',
       holdBullets: [
         '四個側面的角塊都已對齊一、二層，但四個邊塊都錯位。',
@@ -715,6 +858,16 @@
       stageId: 'stage4',
       name: '4. 相鄰互換（Z 型，四面皆未完整）',
       shortCue: '前↔右、後↔左相鄰互換',
+      swapInfo: {
+        corners: [],
+        edges: [
+          { from: 'F', to: 'R', bi: true },
+          { from: 'B', to: 'L', bi: true }
+        ],
+        cornerText: '四個角塊全部已歸位不動',
+        edgeText: '兩組相鄰邊互換：前邊 ↔ 右邊 ＋ 後邊 ↔ 左邊',
+        summary: '兩組相鄰邊斜向互換（前 ↔ 右、後 ↔ 左）'
+      },
       holdTitle: '四面角塊對齊，將相鄰互換的兩對擺在「前↔右、後↔左」（任意方向皆可）',
       holdBullets: [
         '四個側面的角塊都已對齊一、二層，但四個邊塊呈現相鄰兩組對調（例如前↔右、後↔左）。',
