@@ -144,8 +144,7 @@
         } else if (viewMode === 'cross') {
           if (face.key === 'top') {
             const isEdgeOrCenter = (r === 1 || c === 1);
-            if (col === 'Y') hex = isEdgeOrCenter ? HEX.Y : '#FEF08A';
-            else hex = '#E2E8F0';
+            hex = (isEdgeOrCenter && col === 'Y') ? HEX.Y : '#E2E8F0';
           } else if (r === 0) {
             hex = (c === 1 && col === 'Y') ? HEX.Y : '#CBD5E1';
           }

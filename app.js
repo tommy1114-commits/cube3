@@ -69,8 +69,8 @@
       if (viewMode === 'pll') return STICKER_HEX[col] || STICKER_HEX.MUTED;
       if (viewMode === 'cross') {
         const isEdgeOrCenter = (r === 1 || c === 1);
-        if (col === 'Y') return isEdgeOrCenter ? STICKER_HEX.Y : '#FEF08A';
-        return STICKER_HEX.MUTED;
+        if (!isEdgeOrCenter) return STICKER_HEX.MUTED;
+        return col === 'Y' ? STICKER_HEX.Y : STICKER_HEX.MUTED;
       }
       // oll
       return col === 'Y' ? STICKER_HEX.Y : STICKER_HEX.MUTED;
