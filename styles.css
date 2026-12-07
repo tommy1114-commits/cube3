@@ -195,61 +195,220 @@ code {
   padding-bottom: 162px;
 }
 
-/* ==================== HOME: UNIFIED DARK-STUDIO HERO ==================== */
-.hero-studio {
-  background: radial-gradient(circle at 82% 20%, rgba(124, 58, 237, 0.28), transparent 48%),
-              radial-gradient(circle at 18% 85%, rgba(37, 99, 235, 0.25), transparent 52%),
-              linear-gradient(155deg, #0b1120 0%, #16223a 58%, #1e293b 100%);
-  color: #ffffff;
-  border-radius: var(--radius-lg);
-  padding: 16px 16px 14px;
-  margin-bottom: 14px;
-  box-shadow: var(--shadow-mat);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  position: relative;
-  overflow: hidden;
+.guide-panel {
+  padding: 22px 16px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #d7e0ee;
+  border-radius: 16px;
+  background: #fff;
 }
 
-.hero-studio-top {
+.guide-panel h1 {
+  margin: 0;
+  color: var(--ink, #0f172a);
+  font-size: clamp(1.25rem, 5.3vw, 1.65rem);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.guide-intro {
+  margin: 8px 0 18px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.guide-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.guide-choice {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px;
+  color: #0f172a;
+  text-decoration: none;
+  border: 1px solid #d7e0ee;
+  border-radius: 12px;
+  background: #f8faff;
 }
 
-.hero-eyebrow {
+.guide-choice:hover {
+  border-color: #4f76cf;
+  background: #eff6ff;
+}
+
+.guide-choice .stage-mini-mat {
+  flex: 0 0 auto;
+}
+
+.guide-choice-copy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.guide-choice-copy > strong {
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+.guide-choice-copy > span {
+  color: #475569;
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.guide-arrow {
+  color: #31599d;
+  font-size: 1.25rem;
+}
+
+.guide-stickers, .guide-direction {
+  display: inline-flex;
+  flex: 0 0 63px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.71rem;
+  font-weight: 800;
+}
+
+.sticker-A { background: #2563eb; }
+.sticker-B { background: #f97316; }
+.sticker-C { background: #16a34a; }
+
+.guide-back, .guide-library a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  font-size: 11px;
-  font-weight: 800;
-  color: #fde68a;
-  background: rgba(250, 204, 21, 0.14);
-  border: 1px solid rgba(250, 204, 21, 0.28);
-  padding: 3px 10px;
-  border-radius: 999px;
+  min-height: 44px;
+  color: #1e40af;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
 }
 
-.hero-studio h1 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.28;
-  letter-spacing: -0.015em;
-  font-weight: 900;
+.guide-back {
+  margin: -6px 0 6px;
 }
 
-.hero-studio p {
-  margin: 0;
-  font-size: 12.5px;
-  color: rgba(226, 232, 240, 0.86);
-  line-height: 1.48;
+.guide-library {
+  display: grid;
+}
+
+.guide-action {
+  text-decoration: none;
 }
 
 .hero-3d-slot {
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 0 12px 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0f172a;
 }
+
+.side-face-pattern {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.side-center {
+  width: 11px;
+  height: 11px;
+  border: 1px solid #0f172a;
+  border-radius: 3px;
+}
+
+.side-views-box.is-compact {
+  width: 100%;
+  margin-top: 0;
+}
+
+.checkpoint-compare {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.checkpoint-compare > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 2px 2px;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.checkpoint-front {
+  display: table;
+  margin: 6px auto 0;
+}
+
+.player-header-card + .instruction-card {
+  margin-top: 10px;
+}
+
+.instruction-card.is-reorient > p:last-child {
+  margin-bottom: 0;
+  line-height: 1.55;
+}
+
+.player-alternatives {
+  margin-top: 12px;
+}
+
+
+.guide-panel h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.guide-stickers {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  flex-basis: 67px;
+  gap: 5px;
+}
+
+.guide-stickers > span {
+  display: flex;
+  gap: 2px;
+}
+
+.guide-stickers i {
+  width: 7px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.guide-panel ~ .home-legend-details summary::after,
+.player-alternatives summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-right: 2px solid #475569;
+  border-bottom: 2px solid #475569;
+  transform: rotate(45deg);
+}
+
+.guide-panel ~ .home-legend-details[open] summary::after,
+.player-alternatives[open] summary::after {
+  transform: rotate(225deg);
+}
+
 
 /* ==================== 3D RUBIK'S CUBE COMPONENT ==================== */
 .c3d-showcase-wrap {
@@ -1822,4 +1981,78 @@ code {
   text-align: center;
   font-size: 11.5px;
   color: var(--text-soft);
+}
+
+.side-views-box.is-compact .side-face-pattern,
+.side-views-box.is-compact .side-face-pattern svg {
+  max-width: 100%;
+}
+
+.side-views-box.is-compact .side-face-tag {
+  text-align: center;
+  white-space: normal;
+}
+
+.guide-choice.has-example {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.guide-choice.has-example > .side-views-box {
+  grid-column: 1 / -1;
+}
+
+.piece-movement {
+  scroll-margin-bottom: 126px;
+}
+
+.piece-movement h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.piece-movement > p {
+  margin: 4px 0 12px;
+  color: #475569;
+  font-size: 0.8rem;
+}
+
+.piece-diagrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.piece-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  text-align: center;
+  border: 1px solid #d7e0ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.piece-diagram h3 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.piece-diagram.is-corner h3 {
+  color: #5b21b6;
+}
+
+.piece-diagram.is-edge h3 {
+  color: #9f1239;
+}
+
+.piece-diagram p {
+  margin: 0;
+  color: #334155;
+  font-size: 0.76rem;
+  line-height: 1.4;
 }

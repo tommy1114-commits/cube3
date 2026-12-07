@@ -2,7 +2,7 @@
   'use strict';
 
   const { MOVE_META } = window.CubeEngine;
-  const { STAGES, SCENARIOS, getStageById, getScenariosByStage, getScenarioById, createInitialCube, computeSnapshots } = window.CubeData;
+  const { STAGES, getStageById, getScenariosByStage, getScenarioById, createInitialCube, computeSnapshots, inStartingView } = window.CubeData;
   const Cube3D = window.Cube3D;
 
   let home3DController = null;
@@ -36,13 +36,13 @@
 
   // App state
   const state = {
-    view: 'home',       // 'home' | 'stage' | 'player'
+    view: 'home',       // 'home' | 'guide' | 'stage' | 'player'
     stageId: null,
     scenarioId: null,
     stepIdx: 0,         // 0 = 怎麼拿, 1..len = 執行 timeline[stepIdx-1], len+1 = 轉完看哪裡
     snapshots: [],
     supplementOpen: false,
-    showSwapArrows: true,
+    showSwapArrows: false,
     showSidesDuringMoves: false,
     isAutoPlaying: false
   };
@@ -162,6 +162,12 @@
       svg += renderReorientOverlay(activeStep.rot, uid);
     }
 
+    if (opts?.labelSides) {
+      svg += `<g fill="#334155" font-size="10" font-weight="700" text-anchor="middle">
+        <text x="109" y="12">後</text><text x="9" y="113">左</text>
+        <text x="209" y="113">右</text><text x="109" y="217">正面</text>
+      </g>`;
+    }
     svg += '</svg>';
     return svg;
   }
@@ -186,7 +192,6 @@
 
     const cornerColor = '#7C3AED';
     const edgeColor = '#E11D48';
-    const targetColor = '#B91C1C';
 
     let g = `<defs>
       <marker id="sw-ce-${uid}" viewBox="0 0 12 12" refX="7.5" refY="6" markerWidth="5.4" markerHeight="5.4" orient="auto">
@@ -206,7 +211,7 @@
     const involvedCorners = new Set();
     const involvedEdges = new Set();
 
-    function drawArrow(fromKey, toKey, kind, bi, highlight) {
+    function drawArrow(fromKey, toKey, kind, bi) {
       const p1 = pos[fromKey];
       const p2 = pos[toKey];
       if (!p1 || !p2) return '';
@@ -224,9 +229,9 @@
       const x2 = p2[0] - ux * padEnd;
       const y2 = p2[1] - uy * padEnd;
 
-      const strokeCol = kind === 'corner' ? cornerColor : (highlight ? targetColor : edgeColor);
-      const strokeW = highlight ? 6.2 : 5.2;
-      const haloW = highlight ? 10.5 : 9.2;
+      const strokeCol = kind === 'corner' ? cornerColor : edgeColor;
+      const strokeW = 5.2;
+      const haloW = 9.2;
       const mEnd = kind === 'corner' ? `url(#sw-ce-${uid})` : `url(#sw-ee-${uid})`;
       const mStart = bi ? (kind === 'corner' ? `url(#sw-cs-${uid})` : `url(#sw-es-${uid})`) : '';
 
@@ -273,10 +278,10 @@
 
     // Draw corner arrows, then edge arrows on top (each with white halo for clean crossings)
     (swapInfo.corners || []).forEach((c) => {
-      g += drawArrow(c.from, c.to, 'corner', c.bi !== false, false);
+      g += drawArrow(c.from, c.to, 'corner', c.bi);
     });
     (swapInfo.edges || []).forEach((e) => {
-      g += drawArrow(e.from, e.to, 'edge', !!e.bi, !!e.highlight);
+      g += drawArrow(e.from, e.to, 'edge', e.bi);
     });
 
     return g;
@@ -362,6 +367,7 @@
    * - Same-color headlights (同色雙眼)
    */
   function renderSideViewsHTML(cube, opts) {
+    const compact = !!opts?.compact;
     const sides = cube.getSideViews();
     const isDark = !!(opts && opts.dark);
     const order = [
@@ -373,10 +379,12 @@
 
     function classifyTopRow(arr) {
       const a = arr[0], b = arr[1], c = arr[2];
-      if (a === b && b === c) return { cls: 'full', text: '整排完整' };
+      if (a === b && b === c) {
+        return { cls: 'full', text: a === arr[4] ? '已對齊中心' : '頂排同色' };
+      }
       if (a === b) return { cls: 'pair', text: '左 2 連色' };
       if (b === c) return { cls: 'pair', text: '右 2 連色' };
-      if (a === c) return { cls: 'hl', text: '同色雙眼' };
+      if (a === c) return { cls: 'hl', text: a === arr[4] ? '兩角已對齊' : '同色雙眼' };
       return { cls: 'none', text: '無連色' };
     }
 
@@ -384,10 +392,11 @@
       const cSize = 18;
       const gap = 2;
       const pad = 4;
-      const total = pad * 2 + cSize * 3 + gap * 2; // 66
-      let s = `<svg width="56" height="56" viewBox="0 0 ${total} ${total}" aria-hidden="true">`;
-      s += `<rect x="0" y="0" width="${total}" height="${total}" rx="6" fill="#0F172A"/>`;
-      for (let r = 0; r < 3; r++) {
+      const width = pad * 2 + cSize * 3 + gap * 2;
+      const height = compact ? pad * 2 + cSize : width;
+      let s = `<svg width="56" height="${compact ? 23 : 56}" viewBox="0 0 ${width} ${height}" aria-hidden="true">`;
+      s += `<rect x="0" y="0" width="${width}" height="${height}" rx="6" fill="#0F172A"/>`;
+      for (let r = 0; r < (compact ? 1 : 3); r++) {
         for (let c = 0; c < 3; c++) {
           const x = pad + c * (cSize + gap);
           const y = pad + r * (cSize + gap);
@@ -396,13 +405,13 @@
           s += `<rect x="${x}" y="${y}" width="${cSize}" height="${cSize}" rx="3" fill="${fill}" opacity="${opacity}"/>`;
         }
       }
-      if (tag.text === '整排完整') {
+      if (tag.cls === 'full') {
         s += `<rect x="${pad - 1.5}" y="${pad - 1.5}" width="${cSize * 3 + gap * 2 + 3}" height="${cSize + 3}" rx="4" fill="none" stroke="#10B981" stroke-width="2.6"/>`;
       } else if (tag.text === '左 2 連色') {
         s += `<rect x="${pad - 1.5}" y="${pad - 1.5}" width="${cSize * 2 + gap + 3}" height="${cSize + 3}" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.6"/>`;
       } else if (tag.text === '右 2 連色') {
         s += `<rect x="${pad + cSize + gap - 1.5}" y="${pad - 1.5}" width="${cSize * 2 + gap + 3}" height="${cSize + 3}" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.6"/>`;
-      } else if (tag.text === '同色雙眼') {
+      } else if (tag.cls === 'hl') {
         s += `<rect x="${pad - 1.5}" y="${pad - 1.5}" width="${cSize + 3}" height="${cSize + 3}" rx="4" fill="none" stroke="#38BDF8" stroke-width="2.4"/>`;
         s += `<rect x="${pad + (cSize + gap) * 2 - 1.5}" y="${pad - 1.5}" width="${cSize + 3}" height="${cSize + 3}" rx="4" fill="none" stroke="#38BDF8" stroke-width="2.4"/>`;
       }
@@ -416,43 +425,17 @@
       const tag = classifyTopRow(arr);
       return `<div class="side-face-item ${o.isFront ? 'is-front' : ''}">
         <span class="side-face-label">${o.label}</span>
-        ${miniFaceSVG(arr, tag)}
+        <span class="side-face-pattern">
+          ${miniFaceSVG(arr, tag)}
+          ${compact ? `<span class="side-center" style="background:${STICKER_HEX[arr[4]]}" aria-hidden="true"></span>` : ''}
+        </span>
         <span class="side-face-tag ${tag.cls}">${tag.text}</span>
       </div>`;
     }).join('');
 
-    return `<div class="side-views-box ${isDark ? 'is-dark' : ''}">
+    return `<div class="side-views-box ${isDark ? 'is-dark' : ''} ${compact ? 'is-compact' : ''}">
       <div class="side-views-title"><span>${title}</span></div>
       <div class="side-views-row">${items}</div>
-    </div>`;
-  }
-
-  function renderSwapKeyStrip(isDark) {
-    return `<div class="swap-key-strip ${isDark ? 'is-dark' : ''}">
-      <div class="swap-key-item">
-        <span class="swap-key-swatch is-corner"></span>
-        <span><strong>紫箭頭</strong>＝角塊交換</span>
-      </div>
-      <div class="swap-key-item">
-        <span class="swap-key-swatch is-edge"></span>
-        <span><strong>紅箭頭</strong>＝邊塊交換／循環</span>
-      </div>
-    </div>`;
-  }
-
-  function renderSwapDetailPills(swapInfo) {
-    if (!swapInfo) return '';
-    const hasCorners = swapInfo.corners && swapInfo.corners.length > 0;
-    const hasEdges = swapInfo.edges && swapInfo.edges.length > 0;
-    return `<div class="swap-badge-stack">
-      <div class="swap-row-pill ${hasCorners ? 'is-corner' : 'is-neutral'}">
-        <span class="swap-dot"></span>
-        <span><strong>角塊：</strong>${swapInfo.cornerText}</span>
-      </div>
-      <div class="swap-row-pill ${hasEdges ? 'is-edge' : 'is-neutral'}">
-        <span class="swap-dot"></span>
-        <span><strong>邊塊：</strong>${swapInfo.edgeText}</span>
-      </div>
     </div>`;
   }
 
@@ -467,8 +450,7 @@
     const cube = createInitialCube(sc);
     return `<div class="stage-mini-mat">${renderTopDownSVG(cube, {
       size: 54,
-      viewMode: mode,
-      swapInfo: sc.swapInfo || null
+      viewMode: mode
     })}</div>`;
   }
 
@@ -497,74 +479,154 @@
 
   // ==================== VIEWS ====================
 
+  const GUIDES = {
+    corners: {
+      title: '頂面全黃了，四個側面有幾面左右角同色？',
+      intro: '黃面朝上。只看頂排兩端，比較同一面的左右角顏色。',
+      back: 'home',
+      choices: [
+        { title: '四面都是左右角同色', detail: '先讓角塊對齊中心，再檢查邊塊。', route: 'guide/edges', pattern: 'ABA ABA ABA ABA' },
+        { title: '只有一面是左右角同色', detail: '先比對側面花紋，找能一次還原的解法。', route: 'guide/one-pair', pattern: 'ABA ABC ABC ABC' },
+        { title: '四面都沒有左右角同色', detail: '比對連色花紋，或先做出一對同色角。', route: 'guide/no-pair', pattern: 'ABC ABC ABC ABC' }
+      ]
+    },
+    'one-pair': {
+      title: '只有一面左右角同色',
+      intro: '先看下方花紋。旋轉整顆方塊比對側面，黃面保持朝上。',
+      back: 'guide/corners',
+      choices: [
+        { title: '一面同色角，前後各有兩格連色', detail: 'T 型。左、右的邊塊也剛好互換。', route: 'case/sc-t', preview: 'sc-t' },
+        { title: '一面三格同色，其餘三面都各有兩格連色', detail: '看 Ja／Jb 的鏡像花紋。', route: 'guide/j-pair', pattern: 'AAA AAB ABB BBA' },
+        { title: '都不像，先讓角塊歸位', detail: '把左右角同色的那一面放到左手邊。', route: 'case/s3-one-hl' }
+      ]
+    },
+    'j-pair': {
+      title: '把三格同色的面放左邊',
+      intro: '先讓三格同色的頂排與左面中心同色，再看正面頂排。',
+      back: 'guide/one-pair',
+      choices: [
+        { title: '正面左邊兩格同色', detail: 'Ja 型。完整面保留在左邊。', route: 'case/sc-ja', pattern: 'AAB' },
+        { title: '正面右邊兩格同色', detail: 'Jb 型。開始前把完整面改放正面。', route: 'case/sc-jb', pattern: 'ABB' }
+      ]
+    },
+    'no-pair': {
+      title: '四面都沒有左右角同色',
+      intro: '看四個側面頂排，有沒有相鄰兩格連色。',
+      back: 'guide/corners',
+      choices: [
+        { title: '四面都是右邊兩格連色', detail: 'Na 型', route: 'case/sc-na', pattern: 'ABB ABB ABB ABB' },
+        { title: '四面都是左邊兩格連色', detail: 'Nb 型', route: 'case/sc-nb', pattern: 'AAB AAB AAB AAB' },
+        { title: '相鄰兩面各有一組連色，兩組之間夾著孤角', detail: 'Y 型。開啟教學核對四個側面。', route: 'case/sc-y', preview: 'sc-y' },
+        { title: '都不像，先做出同色角', detail: '先轉一次公式，再把出現的同色角放到左邊。', route: 'case/s3-no-hl' }
+      ]
+    },
+    edges: {
+      title: '有幾面已經拼好？',
+      intro: '先轉上層，讓每面頂排的左右兩角都與該面中心同色。再看中間的邊塊。',
+      back: 'guide/corners',
+      choices: [
+        { title: '只有一面拼好了', detail: '把已拼好的那一面轉到後方。', route: 'guide/edge-cycle', pattern: 'AAA ABA ABA ABA' },
+        { title: '四面都還差中間的邊塊', detail: '看一顆邊塊要移到對面還是旁邊。', route: 'guide/edge-pairs', pattern: 'ABA ABA ABA ABA' },
+        { title: '四個側面都和中心對齊', detail: '六面已經還原。', route: 'guide/solved', pattern: 'AAA AAA AAA AAA' }
+      ]
+    },
+    'edge-cycle': {
+      title: '左側那顆邊塊要去哪裡？',
+      intro: '已拼好的那面在後方。看左面頂排中間的顏色，比對正面、右面中心。',
+      back: 'guide/edges',
+      choices: [
+        { title: '它與右面中心同色', detail: '左邊塊要移到右邊。', route: 'case/s4-cw', pattern: '左 → 右' },
+        { title: '它與正面中心同色', detail: '左邊塊要移到正面。', route: 'case/s4-ccw', pattern: '左 → 前' }
+      ]
+    },
+    'edge-pairs': {
+      title: '正面的邊塊要去哪裡？',
+      intro: '看正面頂排中間的顏色，找出同色的側面中心。',
+      back: 'guide/edges',
+      choices: [
+        { title: '它要移到對面', detail: '前後一組、左右一組，互換對邊。', route: 'case/s4-h', pattern: '前 ↔ 後' },
+        { title: '它要移到隔壁', detail: '有兩組相鄰的邊塊要互換。', route: 'case/s4-z', pattern: '前 ↔ 右' }
+      ]
+    },
+    solved: {
+      title: '六面已還原',
+      intro: '確認每一面都和自己的中心同色。',
+      back: 'guide/edges',
+      choices: [{ title: '回到首頁', detail: '選擇其他情境練習。', route: 'home' }]
+    }
+  };
+
+  function renderChoice(choice) {
+    const icon = choice.stageIcon ? renderStageMiniIcon(choice.stageIcon) : '';
+    const pattern = choice.pattern || '';
+    const preview = /^[ABC ]+$/.test(pattern)
+      ? `<span class="guide-stickers" aria-hidden="true">${pattern.split(' ').map((row) =>
+          `<span>${[...row].map((cell) => `<i class="sticker-${cell}"></i>`).join('')}</span>`
+        ).join('')}</span>`
+      : pattern ? `<span class="guide-direction" aria-hidden="true">${pattern}</span>` : '';
+    const example = choice.preview ? createInitialCube(getScenarioById(choice.preview)) : null;
+    return `<a class="guide-choice${example ? ' has-example' : ''}" href="#${choice.route}">
+      ${icon || preview}
+      <span class="guide-choice-copy"><strong>${choice.title}</strong><span>${choice.detail}</span></span>
+      <span class="guide-arrow" aria-hidden="true">›</span>
+      ${example ? renderSideViewsHTML(example, { compact: true, title: '示範的四面頂排' }) : ''}
+    </a>`;
+  }
+
   function renderHome() {
     stopAutoPlay();
     cleanupHome3D();
     topbarTitleEl.textContent = '第三層還原教學';
     mainEl.classList.remove('has-bottom-bar');
 
-    const stageCards = STAGES.map((st) => {
-      const isSc = st.id === 'shortcut';
-      return `<button class="stage-card" data-stage="${st.id}" type="button" data-open-stage="${st.id}">
-        ${renderStageMiniIcon(st.id)}
-        <div class="stage-card-body">
-          <div class="stage-card-top">
-            <span class="stage-tag">${st.shortTitle}</span>
-            <span class="step-count-pill">${st.countLabel}</span>
-            ${isSc ? '<span class="stage-new-pill">NEW · 含 Y 型</span>' : ''}
-          </div>
-          <div class="stage-card-title">${st.title}</div>
-          <p class="stage-card-sub">${st.subtitle}</p>
-        </div>
-        <svg class="stage-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-      </button>`;
-    }).join('');
+    const choices = [
+      { title: '黃色還沒成十字', detail: '依頂面圖案選單點、小拐角或橫線。', route: 'stage/stage1', stageIcon: 'stage1' },
+      { title: '有黃色十字，頂面還沒全黃', detail: '比對頂面黃色角塊的位置。', route: 'stage/stage2', stageIcon: 'stage2' },
+      { title: '頂面已經全黃', detail: '接著看側面，找出要移動的角塊或邊塊。', route: 'guide/corners', stageIcon: 'stage3' }
+    ];
 
     mainEl.innerHTML = `
-      <section class="hero-studio" aria-label="首頁立體方塊與簡介">
-        <div class="hero-studio-top">
-          <span class="hero-eyebrow">✨ 數字 1～8 · 單步跟轉 · 交換圖解</span>
-          <h1>三階魔術方塊・第三層互動教學</h1>
-          <p>頂面完成後每個情境皆標示「角塊／邊塊交換箭頭」，照著「下一步」逐下 90° 跟轉就能六面完成！</p>
-        </div>
-        <div class="hero-3d-slot">
-          <div id="home-3d-mount"></div>
-        </div>
+      <section class="guide-panel">
+        <h1>你手上的方塊現在長怎樣？</h1>
+        <p class="guide-intro">確認白底和底下兩層已拼好，讓黃心朝上，再選最像的圖。</p>
+        <div class="guide-choices">${choices.map(renderChoice).join('')}</div>
       </section>
-
-      <div class="section-heading">
-        <span>直接選擇目前進度階段</span>
-        <span>共 ${SCENARIOS.length} 種已驗證情境</span>
-      </div>
-
-      ${renderSwapKeyStrip(false)}
-
-      <div class="stage-list">${stageCards}</div>
-
+      <details class="home-legend-details" id="home-practice">
+        <summary class="home-legend-summary">練習觀察立體方塊</summary>
+        <div class="hero-3d-slot"><div id="home-3d-mount"></div></div>
+      </details>
       <details class="home-legend-details">
-        <summary class="home-legend-summary">
-          <span>📖 數字 1～8 旋轉速查（數字為主，字母為輔）</span>
-          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="home-legend-body">
-          <div id="home-legend-grid" class="legend-grid"></div>
+        <summary class="home-legend-summary">瀏覽全部公式</summary>
+        <div class="home-legend-body guide-library">
+          ${STAGES.map((stage) => `<a href="#stage/${stage.id}">${stage.title}</a>`).join('')}
         </div>
       </details>
-
-      <p class="footer-credit">三階魔術方塊第三層互動教學 · 全數 ${SCENARIOS.length} 種情境經 54 面塊引擎驗證</p>
     `;
 
-    const mount3DEl = document.getElementById('home-3d-mount');
-    if (mount3DEl && Cube3D) {
-      home3DController = Cube3D.mountInteractiveShowcase(mount3DEl);
-    }
-
-    renderLegendItems(document.getElementById('home-legend-grid'));
-    mainEl.querySelectorAll('[data-open-stage]').forEach((btn) => {
-      btn.addEventListener('click', () => navigateToStage(btn.dataset.openStage));
+    const practice = document.getElementById('home-practice');
+    practice.addEventListener('toggle', () => {
+      if (!practice.isConnected) return;
+      if (practice.open && Cube3D) {
+        home3DController = Cube3D.mountInteractiveShowcase(document.getElementById('home-3d-mount'));
+      } else {
+        cleanupHome3D();
+      }
     });
+  }
+
+  function renderGuide(guideId) {
+    const guide = GUIDES[guideId];
+    topbarTitleEl.textContent = '找我的情境';
+    mainEl.classList.remove('has-bottom-bar');
+    mainEl.innerHTML = `
+      <section class="guide-panel">
+        <a class="guide-back" href="#${guide.back}">← 上一個問題</a>
+        <h1 tabindex="-1">${guide.title}</h1>
+        <p class="guide-intro">${guide.intro}</p>
+        <div class="guide-choices">${guide.choices.map(renderChoice).join('')}</div>
+      </section>
+    `;
+    mainEl.querySelector('h1').focus({ preventScroll: true });
   }
 
   function renderStageView() {
@@ -591,30 +653,14 @@
     function renderScenarioCard(sc) {
       const startCube = createInitialCube(sc);
 
-      // Rich card with Piece Swap Arrows + Plain-Chinese Breakdown + 4-Side Strip for ALL Post-OLL cases!
-      if (isPostOLL && sc.swapInfo) {
-        const sideHTML = renderSideViewsHTML(startCube, {
-          title: '側面連色對照（亮色為第三層頂排）'
-        });
+      if (isPostOLL) {
         return `<button class="scenario-card is-rich" type="button" data-open-scenario="${sc.id}">
           <div class="scenario-card-header">
             <div class="scenario-card-title">${sc.name}</div>
-            <div class="scenario-card-meta-inline">
-              <span class="step-count-pill">${sc.moveCount} 步</span>
-            </div>
+            <span class="step-count-pill">${sc.moveCount} 步</span>
           </div>
-          <div class="scenario-card-body-rich">
-            <div class="diagram-mat">
-              ${renderTopDownSVG(startCube, { size: 118, viewMode: stage.viewMode, swapInfo: sc.swapInfo })}
-              <span class="front-label compact">▲ 正面朝自己</span>
-            </div>
-            <div class="swap-detail-col">
-              <div class="swap-summary-headline">${sc.swapInfo.summary}</div>
-              ${renderSwapDetailPills(sc.swapInfo)}
-              <div class="scenario-card-cue">${sc.shortCue}</div>
-            </div>
-          </div>
-          ${sideHTML}
+          <div class="scenario-card-cue">${sc.shortCue}</div>
+          ${renderSideViewsHTML(startCube, { compact: true, title: '頂排花紋 · 下方小色塊是中心色' })}
         </button>`;
       }
 
@@ -634,7 +680,7 @@
 
     const shortcutBtn = stage.shortcutPrompt
       ? `<button class="shortcut-callout" type="button" data-open-stage="shortcut">
-          <span>⚡ 黃色頂面已經全黃？先打開「一步完成捷徑（J / N / Y 型）」直接收尾！</span>
+          <span>黃色頂面已經全黃？比對一次還原的花紋</span>
           <span>→</span>
         </button>`
       : '';
@@ -655,6 +701,7 @@
       : '';
 
     mainEl.innerHTML = `
+      <a class="guide-back" href="#home">← 回到情境導引</a>
       <nav class="stage-tabs" aria-label="切換階段">${tabsHTML}</nav>
       <section class="stage-banner" data-stage="${stage.id}">
         <div class="stage-banner-head">
@@ -664,8 +711,6 @@
         <p>${stage.subtitle}。點選與手上實體方塊最相符的圖案：</p>
         ${shortcutBtn}
       </section>
-
-      ${isPostOLL ? renderSwapKeyStrip(false) : ''}
 
       <div class="scenario-grid ${isPostOLL ? 'single-col' : ''}">
         ${mainScenarios.map(renderScenarioCard).join('')}
@@ -700,6 +745,9 @@
           const label = s.rot === 'y2' ? '轉180°' : (s.rot === "y'" ? '逆轉90°' : '順轉90°');
           return `<button type="button" class="move-chip is-reorient-chip ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}" data-jump-step="${pos}">${label}</button>`;
         }
+        if (s.alignment) {
+          return `<button type="button" class="move-chip is-reorient-chip ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}" data-jump-step="${pos}">對齊上層</button>`;
+        }
         return `<button type="button" class="move-chip ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}" data-jump-step="${pos}" title="第 ${pos} 步：${s.move} (${s.meta.letter})">${s.move}</button>`;
       };
 
@@ -725,10 +773,10 @@
     }
     state.isAutoPlaying = true;
     // Immediately advance one step if currently on Hold
-    if (state.stepIdx === 0) {
-      state.stepIdx = 1;
-    }
+    const startingFromHold = state.stepIdx === 0;
+    if (startingFromHold) state.stepIdx = 1;
     renderPlayerView();
+    if (startingFromHold) window.scrollTo(0, 0);
 
     autoPlayTimer = setInterval(() => {
       if (state.stepIdx >= totalSteps + 1) {
@@ -736,19 +784,65 @@
         renderPlayerView();
         return;
       }
-      // Pause right when landing on a reorient node so the user has time to turn the whole cube
+      // Wait for confirmation at a change of front or a top-layer alignment.
       const nextIdx = state.stepIdx + 1;
       state.stepIdx = nextIdx;
-      const nextActive = (nextIdx >= 1 && nextIdx <= totalSteps) ? sc.timeline[nextIdx - 1] : null;
-      if (nextIdx > totalSteps || (nextActive && nextActive.type === 'reorient')) {
+      const nextActive = sc.timeline[nextIdx - 1];
+      if (nextIdx > totalSteps || (nextActive?.type === 'reorient' || nextActive?.alignment)) {
         stopAutoPlay();
       }
       renderPlayerView();
     }, 1350);
   }
 
+  function renderPieceMovement(sc, snapshots) {
+    const start = snapshots[0];
+    const result = inStartingView(snapshots.at(-1), sc.timeline);
+    const options = { size: 136, viewMode: 'pll', labelSides: true };
+    const { corners, edges, cornerText, edgeText } = sc.swapInfo;
+    return `<section class="swap-callout-card piece-movement" aria-label="角塊與邊塊位移">
+      <h2>這套公式會移動哪些塊？</h2>
+      <p>整套示範做完後的位移。每張圖都沿用開始時的正面。</p>
+      <div class="piece-diagrams">
+        <div class="piece-diagram is-corner">
+          <h3>角塊</h3>
+          ${renderTopDownSVG(start, { ...options, swapInfo: { corners } })}
+          <p>${cornerText}</p>
+        </div>
+        <div class="piece-diagram is-edge">
+          <h3>邊塊</h3>
+          ${renderTopDownSVG(start, { ...options, swapInfo: { edges } })}
+          <p>${edgeText}</p>
+        </div>
+      </div>
+      ${renderSideViewsHTML(result, { compact: true, title: '做完後的四面頂排（正面與開始相同）' })}
+    </section>`;
+  }
+
+  function renderShortcutChoices(scenarioId) {
+    const options = scenarioId === 's3-one-hl' ? ['sc-t', 'sc-jb', 'sc-ja']
+      : scenarioId === 's3-no-hl' ? ['sc-na', 'sc-nb', 'sc-y'] : [];
+    if (!options.length) return '';
+    return `<details class="home-legend-details player-alternatives">
+      <summary class="home-legend-summary">我的側面花紋符合捷徑嗎？</summary>
+      <div class="home-legend-body">
+        <div class="guide-choices">
+          ${options.map((id) => {
+            const shortcut = getScenarioById(id);
+            return renderChoice({
+              title: shortcut.name.replace(/^\d+\. /, ''),
+              detail: shortcut.shortCue,
+              route: 'case/' + id
+            });
+          }).join('')}
+        </div>
+      </div>
+    </details>`;
+  }
+
   function renderPlayerView() {
     cleanupHome3D();
+    const focusedControl = mainEl.contains(document.activeElement) ? document.activeElement.id : '';
     const sc = getScenarioById(state.scenarioId);
     if (!sc) return navigateToHome();
     const stage = getStageById(sc.stageId);
@@ -762,6 +856,10 @@
     const isDone = idx === totalSteps + 1;
     const activeStep = (!isHold && !isDone) ? sc.timeline[idx - 1] : null;
 
+    const isReorient = activeStep?.type === 'reorient';
+    const isAlignment = !!activeStep?.alignment;
+    const isCheckpoint = isReorient || isAlignment;
+    const moveOrdinal = sc.timeline.slice(0, idx).filter((step) => step.type === 'move').length;
     const cubeToShow = isDone ? state.snapshots[totalSteps] : state.snapshots[Math.max(0, idx - 1)];
     const pct = isHold ? 0 : (isDone ? 100 : Math.round(((idx - 1) / totalSteps) * 100));
 
@@ -773,12 +871,13 @@
     const canToggleSwap = isHold && !!sc.swapInfo;
     const showSwapNow = canToggleSwap && state.showSwapArrows;
 
-    // Side views (always on Hold / Reorient / Done for PLL stages, and toggleable during moves)
-    const shouldShowSideViews = stage.showSideViews && (isHold || isDone || (activeStep && activeStep.type === 'reorient') || state.showSidesDuringMoves);
+    // Show the expected result of a checkpoint for comparison.
+    const shouldShowSideViews = stage.showSideViews && (isHold || isDone || isCheckpoint || state.showSidesDuringMoves);
     const sideViewsHTML = shouldShowSideViews
-      ? renderSideViewsHTML(cubeToShow, {
+      ? renderSideViewsHTML(isCheckpoint ? state.snapshots[idx] : cubeToShow, {
           dark: true,
-          title: isDone ? '完成後四面確認' : '四面側面展開圖（比對實體方塊的連色與雙眼）'
+          compact: isHold || isCheckpoint,
+          title: isCheckpoint ? '示範轉好後的四個側面' : isDone ? '比對完成後的四個側面' : isHold ? '四個側面的頂排與中心色' : '四個側面（上排是第三層）'
         })
       : '';
 
@@ -786,12 +885,11 @@
     let toolbarHTML = '';
     if (canToggleSwap) {
       toolbarHTML = `<div class="visual-toolbar">
-        ${renderSwapKeyStrip(true)}
-        <button type="button" id="btn-toggle-swap" class="toggle-chip ${state.showSwapArrows ? 'is-on' : ''}">
-          <span>${state.showSwapArrows ? '🟣 交換箭頭：顯示' : '⚪ 交換箭頭：隱藏'}</span>
+        <button type="button" id="btn-toggle-swap" aria-pressed="${showSwapNow}" class="toggle-chip ${state.showSwapArrows ? 'is-on' : ''}">
+          <span>${showSwapNow ? '收起位移圖' : '看角塊／邊塊怎麼移'}</span>
         </button>
       </div>`;
-    } else if (stage.showSideViews && activeStep && activeStep.type === 'move') {
+    } else if (stage.showSideViews && activeStep && !isCheckpoint) {
       toolbarHTML = `<div class="visual-toolbar" style="justify-content:flex-end;">
         <button type="button" id="btn-toggle-sides" class="toggle-chip ${state.showSidesDuringMoves ? 'is-on' : ''}">
           <span>${state.showSidesDuringMoves ? '👁 隱藏四面展開圖' : '👁 顯示四面展開圖'}</span>
@@ -799,40 +897,28 @@
       </div>`;
     }
 
-    // Piece Swap Breakdown Callout Card (shown on Step 1 Hold for all Post-OLL scenarios)
-    const swapCalloutHTML = (isHold && sc.swapInfo)
-      ? `<section class="swap-callout-card">
-          <div class="swap-callout-head">
-            <span class="swap-callout-title">🎯 交換位置圖解：${sc.swapInfo.summary}</span>
-          </div>
-          ${renderSwapDetailPills(sc.swapInfo)}
-          ${sc.swapInfo.note ? `<p class="swap-callout-note">💡 ${sc.swapInfo.note}</p>` : ''}
-        </section>`
-      : '';
+    // Keep displacement text paired with the arrows.
+    const swapCalloutHTML = showSwapNow ? renderPieceMovement(sc, state.snapshots) : '';
 
     // Instruction card body
     let instructionHTML = '';
     if (isHold) {
       instructionHTML = `
         <section class="instruction-card">
-          <h2 class="instruction-title">步驟 1：怎麼拿（先確認正面）</h2>
-          <p style="margin:0 0 8px;font-size:14px;font-weight:800;color:#1D4ED8;">${sc.holdTitle}</p>
+          <h2 class="instruction-title">${sc.holdTitle}</h2>
           <ul class="bullet-list">
             ${sc.holdBullets.map((b) => `<li>${b}</li>`).join('')}
           </ul>
-          <div class="tip-box">
-            <strong>本次完整解法：</strong>共 <strong>${sc.moveCount}</strong> 個 90° 動作。確認手上圖案跟上方一致後，按「開始跟著轉」！
-          </div>
         </section>
       `;
     } else if (isDone) {
-      const nextStageBtn = stage.nextStageId
+      const guideNext = stage.id === 'stage2' ? 'corners' : stage.id === 'stage3' ? 'edges' : '';
+      const guideLabel = stage.id === 'stage2' ? '檢查四個側面' : '對齊後，檢查邊塊';
+      const nextStageBtn = guideNext
+        ? `<a class="btn btn-primary is-good guide-action" href="#guide/${guideNext}">${guideLabel} →</a>`
+        : stage.nextStageId
         ? `<button class="btn btn-primary is-good" type="button" id="btn-go-next-stage">${stage.nextStageLabel} →</button>`
         : `<button class="btn btn-primary is-good" type="button" id="btn-go-home-done">🎉 完成！回到首頁</button>`;
-
-      const extraShortcutBtn = stage.id === 'stage2'
-        ? `<button class="btn btn-outline" type="button" id="btn-go-shortcut">⚡ 先看「一步完成捷徑（J / N / Y 型）」</button>`
-        : '';
 
       const extraStage3Btn = sc.isSupplement
         ? `<button class="btn btn-primary is-good" type="button" id="btn-go-s3-main">補滿完成！前往「1. 已有一面同色雙眼」→</button>`
@@ -848,22 +934,26 @@
           ${sc.tip ? `<div class="tip-box"><strong>💡 小提醒：</strong>${sc.tip}</div>` : ''}
           <div class="done-next-actions">
             ${sc.isSupplement ? extraStage3Btn : nextStageBtn}
-            ${extraShortcutBtn}
           </div>
         </section>
       `;
-    } else if (activeStep.type === 'reorient') {
+    } else if (isReorient) {
       instructionHTML = `
         <section class="instruction-card is-reorient">
-          <span class="reorient-badge">🔄 換正面 / 重新比對提醒</span>
           <h2 class="instruction-title">${activeStep.title}</h2>
           <p style="margin:0 0 6px;font-size:13.5px;color:#78350F;font-weight:700;">${activeStep.desc}</p>
           <p style="margin:0;font-size:13.5px;color:#451A03;">${activeStep.hint}</p>
         </section>
       `;
+    } else if (isAlignment) {
+      instructionHTML = `
+        <section class="instruction-card is-reorient">
+          <h2 class="instruction-title">讓四面的左右兩角都對齊中心</h2>
+          <p>${activeStep.alignment}</p>
+        </section>
+      `;
     } else {
       const m = activeStep.meta;
-      const moveOrdinal = sc.timeline.slice(0, idx).filter((s) => s.type === 'move').length;
       instructionHTML = `
         <section class="instruction-card is-move">
           <div class="move-hero">
@@ -884,12 +974,23 @@
 
     let progressLabel = '準備開始（確認拿法與交換位置）';
     if (isDone) progressLabel = `已完成全部 ${sc.moveCount} 步`;
-    else if (activeStep && activeStep.type === 'reorient') progressLabel = `第 ${idx} / ${totalSteps} 節點 · 調整正面`;
-    else if (activeStep) progressLabel = `第 ${idx} / ${totalSteps} 步 · 請跟著箭頭轉 90°`;
+    else if (isReorient) progressLabel = '換正面';
+    else if (isAlignment) progressLabel = '最後對齊上層';
+    else if (activeStep) progressLabel = `第 ${moveOrdinal} / ${sc.moveCount} 動`;
 
     const nextBtnLabel = isHold
       ? '開始跟著轉 →'
-      : (idx === totalSteps ? '轉完了，看結果 ✓' : (activeStep && activeStep.type === 'reorient' ? '已轉好正面，下一步 →' : '下一步 →'));
+      : isAlignment ? '角塊已對齊 →'
+        : isReorient ? '已換好正面 →'
+          : idx === totalSteps ? '轉完了，看結果 →' : '下一步 →';
+
+    const checkpointVisual = isCheckpoint ? `
+      <div class="checkpoint-compare">
+        <div><span>轉之前</span>${renderTopDownSVG(cubeToShow, { size: 112, viewMode: stage.viewMode })}</div>
+        <div><span>示範轉好後</span>${renderTopDownSVG(state.snapshots[idx], { size: 112, viewMode: stage.viewMode })}</div>
+      </div>
+      <span class="front-label compact checkpoint-front">▲ 兩圖下方都是各自的正面</span>
+    ` : '';
 
     mainEl.innerHTML = `
       <section class="player-header-card">
@@ -909,6 +1010,8 @@
         </div>
       </section>
 
+      ${instructionHTML}
+
       <section class="visual-studio">
         <div class="progress-bar-wrap">
           <div class="progress-meta">
@@ -918,23 +1021,22 @@
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
         ${toolbarHTML}
-        <div class="player-visual-dual">
+        ${checkpointVisual || `<div class="player-visual-dual">
           ${Cube3D ? Cube3D.renderFixedTeachingCubeHTML(cubeToShow, { viewMode: stage.viewMode, activeStep }) : ''}
           <div class="cube-diagram-wrap">
             ${renderTopDownSVG(cubeToShow, {
               size: 158,
               viewMode: stage.viewMode,
-              activeStep,
-              swapInfo: showSwapNow ? sc.swapInfo : null
+              activeStep
             })}
             <span class="front-label compact">▲ 正面朝自己</span>
           </div>
-        </div>
+        </div>`}
         ${sideViewsHTML}
       </section>
 
       ${swapCalloutHTML}
-      ${instructionHTML}
+      ${isHold ? renderShortcutChoices(sc.id) : ''}
 
       <section class="formula-card">
         <div class="formula-card-head">
@@ -951,7 +1053,7 @@
           <button id="btn-next" class="btn btn-primary ${isDone ? 'is-good' : ''}" type="button" ${isDone ? 'disabled' : ''}>${isDone ? '已完成 ✓' : nextBtnLabel}</button>
         </div>
         <div class="controls-secondary-row">
-          <button id="btn-autoplay" class="btn btn-subtle ${state.isAutoPlaying ? 'is-playing' : ''}" type="button">${state.isAutoPlaying ? '⏸ 暫停播放' : '▶ 自動播放'}</button>
+          <button id="btn-autoplay" class="btn btn-subtle ${state.isAutoPlaying ? 'is-playing' : ''}" type="button" ${isCheckpoint ? 'disabled' : ''}>${state.isAutoPlaying ? '⏸ 暫停播放' : '▶ 自動播放'}</button>
           <button id="btn-replay" class="btn btn-subtle" type="button">↺ 重播</button>
           <button id="btn-repick" class="btn btn-subtle" type="button">☰ 換情境</button>
         </div>
@@ -971,6 +1073,7 @@
       if (state.stepIdx <= totalSteps) {
         state.stepIdx++;
         renderPlayerView();
+        if (isHold || isCheckpoint || state.stepIdx > totalSteps) window.scrollTo(0, 0);
       }
     });
     document.getElementById('btn-autoplay').addEventListener('click', () => {
@@ -984,7 +1087,15 @@
     });
     document.getElementById('btn-repick').addEventListener('click', () => {
       stopAutoPlay();
-      navigateToStage(sc.stageId);
+      if (sc.id === 'sc-t' || sc.id === 's3-one-hl') {
+        window.location.hash = 'guide/one-pair';
+      } else if (sc.id === 's3-no-hl') {
+        window.location.hash = 'guide/no-pair';
+      } else if (sc.stageId === 'stage3' || sc.stageId === 'stage4') {
+        window.location.hash = sc.stageId === 'stage3' ? 'guide/corners' : 'guide/edges';
+      } else {
+        navigateToStage(sc.stageId);
+      }
     });
 
     const toggleSwapBtn = document.getElementById('btn-toggle-swap');
@@ -992,6 +1103,7 @@
       toggleSwapBtn.addEventListener('click', () => {
         state.showSwapArrows = !state.showSwapArrows;
         renderPlayerView();
+        if (state.showSwapArrows) mainEl.querySelector('.piece-movement').scrollIntoView({ block: 'nearest' });
       });
     }
 
@@ -1019,13 +1131,13 @@
     if (homeDoneEl) {
       homeDoneEl.addEventListener('click', () => navigateToHome());
     }
-    const goShortcutEl = document.getElementById('btn-go-shortcut');
-    if (goShortcutEl) {
-      goShortcutEl.addEventListener('click', () => navigateToStage('shortcut'));
-    }
     const goS3MainEl = document.getElementById('btn-go-s3-main');
     if (goS3MainEl) {
       goS3MainEl.addEventListener('click', () => navigateToScenario('s3-one-hl'));
+    }
+    if (focusedControl) {
+      const control = document.getElementById(focusedControl);
+      if (control && !control.disabled) control.focus({ preventScroll: true });
     }
   }
 
@@ -1072,7 +1184,7 @@
     state.stageId = sc.stageId;
     state.scenarioId = sc.id;
     state.stepIdx = 0;
-    state.showSwapArrows = true;
+    state.showSwapArrows = false;
     state.snapshots = computeSnapshots(sc);
     if (!skipHash) syncHash();
     renderPlayerView();
@@ -1081,7 +1193,14 @@
 
   function applyHashRoute() {
     const hash = window.location.hash || '#home';
-    if (hash.startsWith('#stage/')) {
+    if (hash.startsWith('#guide/') && Object.hasOwn(GUIDES, hash.slice(7))) {
+      stopAutoPlay();
+      cleanupHome3D();
+      state.view = 'guide';
+      state.scenarioId = null;
+      renderGuide(hash.slice(7));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (hash.startsWith('#stage/')) {
       navigateToStage(hash.slice(7), true);
     } else if (hash.startsWith('#case/')) {
       navigateToScenario(hash.slice(6), true);
@@ -1103,6 +1222,7 @@
       stopAutoPlay();
       state.stepIdx++;
       renderPlayerView();
+      window.scrollTo(0, 0);
     } else if (e.key === 'ArrowLeft' && state.stepIdx > 0) {
       stopAutoPlay();
       state.stepIdx--;
@@ -1117,7 +1237,7 @@
   legendModal.addEventListener('click', (e) => {
     if (e.target === legendModal) closeLegend();
   });
-  window.addEventListener('popstate', applyHashRoute);
+  window.addEventListener('hashchange', applyHashRoute);
 
   // Initialize
   renderLegendItems(legendGrid);
